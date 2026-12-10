@@ -1,0 +1,5 @@
+# Ignore .env files as they might contain sensitive data
+.env
+
+# Allow .env.example
+!.env.example
