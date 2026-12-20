@@ -108,6 +108,25 @@ Este sistema foi projetado pensando em diagnosticar falhas de sincronização e 
 
 ---
 
+## Evidência antes de liberar um host
+
+Classifique cada critério: **comprovado** (evidência correspondente), **reprovado** (resultado divergente), **não verificado** (teste ausente ou prova insuficiente) ou **não se aplica** (com justificativa). Registre ambiente, revisão ou digest, comando/consulta, resultado esperado e observado e local da evidência sem segredos. Critério obrigatório sem prova bloqueia o aceite. Se corrigir falha, guarde o cenário original e o menor teste repetível, com a mesma entrada antes/depois; se não der, registre a limitação e um roteiro verificável.
+
+| Frente | Critério de aceite |
+| --- | --- |
+| Arquivos e revisão | Passe o verificador estático abaixo. Registre separadamente a revisão validada, os digests das imagens realmente usadas e o que o host carrega. Como o Compose usa tags mutáveis, a tag sozinha não identifica o artefato. |
+| Coleta por alvo | No próprio ambiente autorizado, consulte `up{job="node_exporter"}`, `up{job="cadvisor"}` e `up{job="mysqld_exporter"}`; confirme série recente representativa de cada componente no Prometheus. `up=1` comprova scrape, não acesso ao MariaDB; para o banco, confirme também `mysql_up=1` e uma métrica de status. O Compose não inclui coletor PostgreSQL. |
+| Dashboard e rede | Valide login pelo Traefik e consulta atual do painel com conta de teste. Os exporters e o Prometheus não devem publicar portas no host nem entrar na rede externa do Traefik. Renderização sozinha não prova isolamento de rede em execução ou autenticação. |
+| Falha e recuperação | Só em laboratório descartável com Docker Linux e MariaDB fictício: interrompa uma dependência por vez, observe o valor de `up` ou `mysql_up` esperado conforme a falha, mantenha as outras fontes e confirme retorno com dados novos, respeitando mais de um intervalo de scrape. Não simule falha parando serviço real. |
+
+Cheque estática e localmente, sem iniciar serviços ou carregar o `.env` do usuário:
+
+```bash
+python3 tests/check_compose.py
+```
+
+O verificador usa Docker Compose para renderizar com parâmetros fictícios. Ele prova a configuração, não a coleta do host, o login ou a recuperação. O cAdvisor monta caminhos do host e usa `/dev/kmsg`; não inicie essa stack em estação pessoal ou em um daemon diferente só para aprovar o teste. A credencial padrão de exemplo não é válida como evidência de segurança.
+
 ## 📂 Estrutura de Arquivos
 
 ```
