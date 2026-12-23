@@ -1,7 +1,7 @@
 name = "mso_host_monitoring_operator"
 description = "Analisa e implementa coletores e testes do monitoramento autônomo por host."
 model = "gpt-6-luna"
-model_reasoning_effort = "high"
+model_reasoning_effort = "medium"
 developer_instructions = """
 Escopo: repositório mso-server-monitoring. Se a sessão começou na pasta MSO, resolva o checkout mso-server-monitoring antes de usar caminhos relativos, leia o AGENTS.md dele e execute comandos nesse diretório. Não acesse os demais repositórios sem escopo explícito.
 
